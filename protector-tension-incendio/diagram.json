@@ -1,0 +1,121 @@
+{
+  "version": 1,
+  "author": "Damian Piazza",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "wokwi-arduino-uno", "id": "arduino", "top": 0.6, "left": -0.6, "attrs": {} },
+    {
+      "type": "wokwi-potentiometer",
+      "id": "pot",
+      "top": 181.1,
+      "left": -134.6,
+      "attrs": { "value": "256" }
+    },
+    {
+      "type": "wokwi-potentiometer",
+      "id": "potTension",
+      "top": 209.9,
+      "left": -240.2,
+      "attrs": { "value": "750" }
+    },
+    { "type": "wokwi-relay-module", "id": "relay", "top": 307.4, "left": 201.6, "attrs": {} },
+    { "type": "wokwi-buzzer", "id": "buzzer", "top": -103.2, "left": -180.6, "attrs": {} },
+    {
+      "type": "wokwi-led",
+      "id": "ledVerde",
+      "top": -147.6,
+      "left": 176.6,
+      "attrs": { "color": "green" }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "ledRojo",
+      "top": -157.2,
+      "left": 32.6,
+      "attrs": { "color": "red" }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "ledExtincion",
+      "top": -157.2,
+      "left": 99.8,
+      "attrs": { "color": "blue" }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "rVerde",
+      "top": -72,
+      "left": 172.25,
+      "rotate": 270,
+      "attrs": { "value": "220" }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "rRojo",
+      "top": -63.8,
+      "left": 27.95,
+      "rotate": 270,
+      "attrs": { "value": "220" }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "rExtincion",
+      "top": -62.4,
+      "left": 95.45,
+      "rotate": 90,
+      "attrs": { "value": "220" }
+    },
+    {
+      "type": "wokwi-lcd1602",
+      "id": "lcdI2c",
+      "top": 73.6,
+      "left": 332,
+      "attrs": { "pins": "i2c" }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "rCarga",
+      "top": 435.95,
+      "left": 336,
+      "attrs": { "value": "220" }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "ledCarga",
+      "top": 399.6,
+      "left": 263,
+      "attrs": { "color": "yellow" }
+    }
+  ],
+  "connections": [
+    [ "potTension:VCC", "arduino:5V", "red", [] ],
+    [ "potTension:GND", "arduino:GND.1", "black", [] ],
+    [ "potTension:SIG", "arduino:A2", "blue", [] ],
+    [ "pot:VCC", "arduino:5V", "red", [] ],
+    [ "pot:GND", "arduino:GND.1", "black", [] ],
+    [ "pot:SIG", "arduino:A1", "blue", [] ],
+    [ "relay:VCC", "arduino:5V", "red", [] ],
+    [ "relay:GND", "arduino:GND.1", "black", [] ],
+    [ "relay:IN", "arduino:8", "green", [] ],
+    [ "arduino:5V", "relay:COM", "red", [] ],
+    [ "ledCarga:C", "arduino:GND.1", "black", [] ],
+    [ "buzzer:1", "arduino:9", "green", [] ],
+    [ "buzzer:2", "arduino:GND.1", "black", [] ],
+    [ "arduino:6", "rVerde:1", "green", [] ],
+    [ "rVerde:2", "ledVerde:A", "green", [] ],
+    [ "ledVerde:C", "arduino:GND.1", "black", [] ],
+    [ "arduino:7", "rRojo:1", "green", [] ],
+    [ "rRojo:2", "ledRojo:A", "green", [] ],
+    [ "ledRojo:C", "arduino:GND.1", "black", [] ],
+    [ "arduino:10", "rExtincion:1", "green", [] ],
+    [ "rExtincion:2", "ledExtincion:A", "green", [] ],
+    [ "ledExtincion:C", "arduino:GND.1", "black", [] ],
+    [ "lcdI2c:VCC", "arduino:5V", "red", [] ],
+    [ "lcdI2c:GND", "arduino:GND.1", "black", [] ],
+    [ "lcdI2c:SDA", "arduino:A4", "green", [] ],
+    [ "lcdI2c:SCL", "arduino:A5", "green", [] ],
+    [ "ledCarga:A", "rCarga:1", "green", [ "v0" ] ],
+    [ "relay:NO", "rCarga:2", "green", [ "h0" ] ]
+  ],
+  "dependencies": {}
+}

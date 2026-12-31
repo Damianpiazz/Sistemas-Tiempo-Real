@@ -1,0 +1,51 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Secrets / entorno local
+.env
+.env.*
+!.env.example
+*.secret
+*.pem
+*.key
+
+# Arduino / build locales
+*.hex
+*.elf
+*.bin
+*.map
+*.eep
+
+# Logs y temporales
+*.log
+logs/
+tmp/
+temp/
+
+# Infraestructura de agentes / skills (uso local)
+.agents/
+.atl/
+skills-lock.json

@@ -41,7 +41,7 @@ $$
 En la planificación *Rate Monotonic* se asignan prioridades inversas a los períodos y el peor tiempo de respuesta de la tarea $i$ satisface la ecuación de respuesta:
 
 $$
-R_i = C_i + \sum_{j<i} \left\lceil \frac{R_i}{T_j} \right\rceil C_j, \qquad R_i \le T_i
+R_i = C_i + \sum_{j \lt i} \left\lceil \frac{R_i}{T_j} \right\rceil C_j, \qquad R_i \le T_i
 $$
 
 Estas expresiones constituyen el marco teórico de referencia; los prototipos del repositorio instrumentan empíricamente el cumplimiento temporal en lugar de declarar latencias máximas no medidas. En la implementación sobre ATmega328P se emplea un **super-loop no bloqueante** gobernado por `millis()`, evitando `delay()` en la rutina crítica, y se reportan tres métricas por UART:
@@ -75,24 +75,24 @@ $$
 El código digital correspondiente a una tensión de entrada $V_{\text{in}}$ es:
 
 $$
-N_{\text{ADC}} = \operatorname{round}\!\left(\frac{V_{\text{in}}}{V_{\text{ref}}}\,(2^{n}-1)\right)
+N_{\text{ADC}} = \mathrm{round}\left(\frac{V_{\text{in}}}{V_{\text{ref}}}\ (2^{n}-1)\right)
 $$
 
 Cuando la señal del sensor es demasiado pequeña (termopares, pocos milivoltios) se intercala un **amplificador** previo al ADC para explotar la escala completa y maximizar la resolución por grado centígrado. Para sensores resistivos (Pt100, LDR) se emplea un **divisor resistivo** que transforma la variación de resistencia en tensión:
 
 $$
-V_{\text{out}} = V_{\text{in}}\,\frac{R_2}{R_1 + R_2}
+V_{\text{out}} = V_{\text{in}}\ \frac{R_2}{R_1 + R_2}
 $$
 
-En los seguidores solares el LDR forma parte de un divisor con $R = 200\,\Omega$, cuya tensión de salida sigue la relación de Thévenin $V_{\text{out}} = V_{cc} R/(R + R_{\text{LDR}})$: crece con la irradiancia y decrece en sombra.
+En los seguidores solares el LDR forma parte de un divisor con $R = 200\ \Omega$, cuya tensión de salida sigue la relación de Thévenin $V_{\text{out}} = V_{cc} R/(R + R_{\text{LDR}})$: crece con la irradiancia y decrece en sombra.
 
 #### 2.2 Familia de sensores
 
 | Familia                        | Características                                                             | Implementaciones en el repositorio                                                                                           |
 | :----------------------------- | :--------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------- |
-| **RTD**                  | Lineales y estables; baja sensibilidad e inercia térmica elevada            | Pt100 ($100\,\Omega$ a $0\,^\circ\text{C}$, lineal $-200$ a $850\,^\circ\text{C}$), $R(T) \approx R_0(1+\alpha T)$ |
+| **RTD**                  | Lineales y estables; baja sensibilidad e inercia térmica elevada            | Pt100 ($100\ \Omega$ a $0\ ^\circ\text{C}$, lineal $-200$ a $850\ ^\circ\text{C}$), $R(T) \approx R_0(1+\alpha T)$ |
 | **Termistores**          | Alta sensibilidad y precisión; fuertemente no lineales, rango acotado       | Detectores de seguridad y umbrales                                                                                           |
-| **Termopares**           | Robustos, económicos, baja inercia; requieren compensación de unión fría | Tipo K para hornos hasta $1000\,^\circ\text{C}$                                                                            |
+| **Termopares**           | Robustos, económicos, baja inercia; requieren compensación de unión fría | Tipo K para hornos hasta $1000\ ^\circ\text{C}$                                                                            |
 | **Integrados**           | Precalibrados, bajo acondicionamiento; menor precisión y rango limitado     | LM35 ($10\text{ mV}/^\circ\text{C}$), TMP36, DHT11, DHT22                                                                  |
 | **Ultrasónicos**        | Medición de distancia sin contacto por tiempo de eco                        | HC-SR04, PING)))                                                                                                             |
 | **Inerciales**           | 6 DoF con ADC interno de 16 bits e interfaz I2C                              | MPU6050 (acelerómetro + giroscopio)                                                                                         |
@@ -101,13 +101,13 @@ En los seguidores solares el LDR forma parte de un divisor con $R = 200\,\Omega$
 
 Conversiones empleadas con frecuencia en el firmware:
 
-- **TMP36:** $T\,[^\circ\text{C}] = (V_{\text{out}} - 0{,}5)\times 100$, con $V_{\text{out}} = 5\,N_{\text{ADC}}/1023$.
-- **LM35:** $T\,[^\circ\text{C}] = 100\,V_{\text{out}}$.
+- **TMP36:** $T\ [^\circ\text{C}] = (V_{\text{out}} - 0{,}5)\times 100$, con $V_{\text{out}} = 5\ N_{\text{ADC}}/1023$.
+- **LM35:** $T\ [^\circ\text{C}] = 100\ V_{\text{out}}$.
 - **Sensor de corriente por efecto Hall ACS712:** salida centrada en $2{,}5\text{ V}$ para $I=0$, con $I = (V_{\text{out}} - 2{,}5)/S$, donde $S$ es la sensibilidad del modelo (por ejemplo $185\text{ mV/A}$ para 5 A).
-- **Ultrasónido HC-SR04:** disparo de $10\,\mu\text{s}$ en `TRIG` y medida del eco en `ECHO`; con $c \approx 343\text{ m/s}$ a $20\,^\circ\text{C}$:
+- **Ultrasónido HC-SR04:** disparo de $10\ \mu\text{s}$ en `TRIG` y medida del eco en `ECHO`; con $c \approx 343\text{ m/s}$ a $20\ ^\circ\text{C}$:
 
 $$
-d = \frac{c\,\Delta t}{2} \quad\Longrightarrow\quad d\,[\text{cm}] \approx 0{,}01723\,\Delta t\,[\mu\text{s}]
+d = \frac{c\ \Delta t}{2} \quad\Longrightarrow\quad d\ [\text{cm}] \approx 0{,}01723\ \Delta t\ [\mu\text{s}]
 $$
 
 - **Nivel hidrostático:** $H = P / Sg$, donde $P$ es la presión medida por un transductor piezorresistivo y $Sg$ la gravedad específica del líquido. Complementan la instrumentación de nivel los métodos de burbujeo, flotador, conductancia, capacitancia, admitancia RF, desplazadores y pesaje.
@@ -121,7 +121,7 @@ $$
 - **Señalización:** LEDs, buzzer activo/pasivo con `tone()`, LCD 16×2 (paralela 4 bits o I2C `0x27`), OLED SH1106 (128×64, I2C `0x27`), balizas luminosas.
 - **Actuadores en red:** Shelly Plug S y lámpara LIFX E26 comandados mediante API HTTP.
 
-La modulación PWM de Arduino genera una onda de $490\text{ Hz}$ aproximada con ciclo de trabajo $D = t_{\text{on}}/T_{\text{PWM}} \in [0,1]$ codificado en `analogWrite()` de $0$ a $255$, de modo que el valor medio entregado a la carga es $V_{\text{prom}} = D\,V_{cc}$.
+La modulación PWM de Arduino genera una onda de $490\text{ Hz}$ aproximada con ciclo de trabajo $D = t_{\text{on}}/T_{\text{PWM}} \in [0,1]$ codificado en `analogWrite()` de $0$ a $255$, de modo que el valor medio entregado a la carga es $V_{\text{prom}} = D\ V_{cc}$.
 
 ### 3. Modelado formal con Redes de Petri
 
@@ -131,24 +131,24 @@ $$
 C = (P, T, I, O), \qquad P \cap T = \emptyset
 $$
 
-donde $P=\{p_1,\dots,p_n\}$ es el conjunto finito de **plazas** (condiciones), $T=\{t_1,\dots,t_m\}$ el de **transiciones** (eventos), $I:T\to \mathcal{B}(P)$ la función de entrada (precondiciones) y $O:T\to\mathcal{B}(P)$ la de salida (postcondiciones). El uso de bolsas admite multiplicidades $\#(p_i,I(t_j))$ y $\#(p_i,O(t_j))$. Gráficamente es un **multigrafo dirigido bipartito**: círculos para plazas, barras para transiciones, arcos para relaciones y *tokens* dentro de las plazas para indicar el estado.
+donde $P=\lbrace p_1,\dots,p_n\rbrace$ es el conjunto finito de **plazas** (condiciones), $T=\lbrace t_1,\dots,t_m\rbrace$ el de **transiciones** (eventos), $I:T\to \mathcal{B}(P)$ la función de entrada (precondiciones) y $O:T\to\mathcal{B}(P)$ la de salida (postcondiciones). El uso de bolsas admite multiplicidades $\char35(p_i,I(t_j))$ y $\char35(p_i,O(t_j))$. Gráficamente es un **multigrafo dirigido bipartito**: círculos para plazas, barras para transiciones, arcos para relaciones y *tokens* dentro de las plazas para indicar el estado.
 
 El estado instantáneo es el vector de **marcado** $\mu \in \mathbb{N}^{n}$. Una transición $t_j$ está **habilitada** si y solo si:
 
 $$
-\mu(p_i) \ge \#(p_i, I(t_j)) \quad \forall p_i \in P
+\mu(p_i) \ge \char35(p_i, I(t_j)) \quad \forall p_i \in P
 $$
 
 Al dispararse, consume los tokens de entrada y deposita los de salida:
 
 $$
-\mu'(p_i) = \mu(p_i) - \#(p_i, I(t_j)) + \#(p_i, O(t_j)) \quad \forall p_i \in P
+\mu'(p_i) = \mu(p_i) - \char35(p_i, I(t_j)) + \char35(p_i, O(t_j)) \quad \forall p_i \in P
 $$
 
-En forma matricial se definen $D^-_{j,i}=\#(p_i,I(t_j))$, $D^+_{j,i}=\#(p_i,O(t_j))$ y la **matriz de incidencia** $D = D^+ - D^-$. Si $\sigma$ es una secuencia de disparos válida con vector de conteo $f(\sigma)$, la **ecuación de estado** resulta:
+En forma matricial se definen $D_{j,i}^{-}=\char35(p_i,I(t_j))$, $D_{j,i}^{+}=\char35(p_i,O(t_j))$ y la **matriz de incidencia** $D = D^+ - D^-$. Si $\sigma$ es una secuencia de disparos válida con vector de conteo $f(\sigma)$, la **ecuación de estado** resulta:
 
 $$
-\mu' = \mu + f(\sigma)\,D
+\mu' = \mu + f(\sigma)\ D
 $$
 
 El conjunto de marcas alcanzables desde $\mu_0$ se denota $R(C,\mu_0)$. Entre las propiedades analizadas figuran:
@@ -157,7 +157,7 @@ El conjunto de marcas alcanzables desde $\mu_0$ se denota $R(C,\mu_0)$. Entre la
 - **1-seguridad:** $\mu(p_i)\le 1\ \forall p_i,\forall \mu \in R(C,\mu_0)$; garantiza exclusividad mutua cuando un único token recorre las plazas de estado.
 - **Vivacidad y ausencia de *deadlock*:** toda transición puede dispararse en algún punto de la evolución.
 
-Los patrones canónicos documentados en `Redes-Petri.md` comprenden exclusión mutua, productor-consumidor con buffer de capacidad finita $k$, lectores-escritores, la cena de los filósofos (Dijkstra, 1968), líneas de armado y estaciones meteorológicas. Dado que una Red de Petri ordinaria no representa tiempo continuo ni prioridades, los modelos de los proyectos asocian **guardas booleanas y ventanas temporales evaluadas por el firmware** a las transiciones: bandas de tensión sostenidas $3000\text{ ms}$ para rearme o prioridad absoluta hacia `INCENDIO` cuando $T\ge70\,^\circ\text{C}$.
+Los patrones canónicos documentados en `Redes-Petri.md` comprenden exclusión mutua, productor-consumidor con buffer de capacidad finita $k$, lectores-escritores, la cena de los filósofos (Dijkstra, 1968), líneas de armado y estaciones meteorológicas. Dado que una Red de Petri ordinaria no representa tiempo continuo ni prioridades, los modelos de los proyectos asocian **guardas booleanas y ventanas temporales evaluadas por el firmware** a las transiciones: bandas de tensión sostenidas $3000\text{ ms}$ para rearme o prioridad absoluta hacia `INCENDIO` cuando $T\ge70\ ^\circ\text{C}$.
 
 ### 4. Microcontroladores y plataforma Arduino
 
@@ -197,7 +197,7 @@ $$
 
 con duración $T_{\text{scan}} = T_{\text{in}} + T_{\text{prog}} + T_{\text{out}} + T_{\text{test}}$. El **Ladder (LD)** se evalúa de arriba hacia abajo y de izquierda a derecha entre dos rieles, mediante contactos NA (`| |`), NC (`|/|`), bobinas `( )`, marcas internas `M`, `SET`/`RESET`, temporizadores `TON`/`TOF` y contadores `CTU`/`CTD`.
 
-Para un temporizador `TON` con entrada $IN$, tiempo acumulado $ACC(t)=\int_{0}^{t} IN(\tau)\,d\tau$ y preset $PT$:
+Para un temporizador `TON` con entrada $IN$, tiempo acumulado $ACC(t)=\int_{0}^{t} IN(\tau)\ d\tau$ y preset $PT$:
 
 $$
 Q = 1 \iff \left( IN = 1 \right) \land \left( ACC \ge PT \right)
@@ -277,14 +277,14 @@ Dos HC-SR04 operados con un único pin alternando `pinMode` entre salida y entra
 La altura de agua y el volumen acumulado se calculan con histerésis de $\pm5\text{ cm}$:
 
 $$
-h_{\text{tanque}} = H_{\text{sensor}} - d = 200 - d \quad [\text{cm}], \qquad V_{\text{tanque}} = A_{\text{tanque}}\,h_{\text{tanque}} = 3{,}24\,h_{\text{tanque}}\ \text{L}
+h_{\text{tanque}} = H_{\text{sensor}} - d = 200 - d \quad [\text{cm}], \qquad V_{\text{tanque}} = A_{\text{tanque}}\ h_{\text{tanque}} = 3{,}24\ h_{\text{tanque}}\ \text{L}
 $$
 
 $$
-Q_{\text{molino}} = \frac{30\ \text{L}}{290\ \text{cm}}\,\Delta x_{\text{vástago}}
+Q_{\text{molino}} = \frac{30\ \text{L}}{290\ \text{cm}}\ \Delta x_{\text{vástago}}
 $$
 
-Los umbrales son `lleno` $\ge180\text{ cm}$ (bloqueo del molino y bomba apagada), `crítico` $100\text{ cm}$ (bomba solo si el consumo supera el histórico del molino, actualizado cada 1800 pasadas de `loop`) y `vacío` $<30\text{ cm}$ (bomba obligatoria). Períodos: lectura y decisión 100 ms, LCD 500 ms, telemetría UART 1000 ms a 115200 bps. Modelo formal: Red de Petri de **7 plazas y 8 transiciones**, marcado inicial $M_0=(1,1,0,0,0,0,0)$.
+Los umbrales son `lleno` $\ge180\text{ cm}$ (bloqueo del molino y bomba apagada), `crítico` $100\text{ cm}$ (bomba solo si el consumo supera el histórico del molino, actualizado cada 1800 pasadas de `loop`) y `vacío` $\lt 30\text{ cm}$ (bomba obligatoria). Períodos: lectura y decisión 100 ms, LCD 500 ms, telemetría UART 1000 ms a 115200 bps. Modelo formal: Red de Petri de **7 plazas y 8 transiciones**, marcado inicial $M_0=(1,1,0,0,0,0,0)$.
 
 ### 2. Climatización automática de ambientes domésticos — [`climatizacion-ambientes-domesticos/`](climatizacion-ambientes-domesticos/README.md)
 
@@ -296,13 +296,13 @@ La arquitectura integral propuesta prevé el comando del climatizador por infrar
 
 **Placa:** Arduino UNO (ATmega328P). **Rol:** vigilancia térmica y detección de apertura de puerta para conservación de carne.
 
-El TMP36 en `A1` y el sensor ultrasónico PING))) en `D7` se leen cada 1000 ms con `delay(1000)`. La banda objetivo es $-15\,^\circ\text{C} \le T \le 3\,^\circ\text{C}$ con desviación admitida $\pm0{,}5\,^\circ\text{C}$ y tiempo de respuesta inferior a 60 s; la puerta se considera abierta cuando la lectura de distancia supera 335 unidades, condición con prioridad sobre la normal. El LED rojo (`D13`, $220\,\Omega$) y el LCD 16×2 en paralelo 4 bits (`D2`–`D7`, `EN D11`, `RS D12`) reflejan alarma y estado, mientras que la telemetría se emite por UART a 115200 bps. Modelo formal: **9 plazas y 11 transiciones**, $M_0=(1,0,\dots,0)$. Limitación documentada: el ciclo bloqueante puede omitir eventos breves entre muestras y la medición ultrasónica es una aproximación, no un contacto mecánico de puerta.
+El TMP36 en `A1` y el sensor ultrasónico PING))) en `D7` se leen cada 1000 ms con `delay(1000)`. La banda objetivo es $-15\ ^\circ\text{C} \le T \le 3\ ^\circ\text{C}$ con desviación admitida $\pm0{,}5\ ^\circ\text{C}$ y tiempo de respuesta inferior a 60 s; la puerta se considera abierta cuando la lectura de distancia supera 335 unidades, condición con prioridad sobre la normal. El LED rojo (`D13`, $220\ \Omega$) y el LCD 16×2 en paralelo 4 bits (`D2`–`D7`, `EN D11`, `RS D12`) reflejan alarma y estado, mientras que la telemetría se emite por UART a 115200 bps. Modelo formal: **9 plazas y 11 transiciones**, $M_0=(1,0,\dots,0)$. Limitación documentada: el ciclo bloqueante puede omitir eventos breves entre muestras y la medición ultrasónica es una aproximación, no un contacto mecánico de puerta.
 
 ### 4. Control de estacionamiento — [`control-estacionamiento/`](control-estacionamiento/README.md)
 
 **Placa:** Arduino UNO (ATmega328P). **Rol:** gestión de disponibilidad de plazas y asistencia de maniobra por proximidad.
 
-El HC-SR04 (`TRIG D7`, `ECHO D6`) alimenta una máquina de estados con bifurcación por distancia: $d\le50\text{ cm}$ → LED rojo (`D13`) y asistencia sonora; $d>50\text{ cm}$ → LED verde (`D12`) indicando plaza libre. El buzzer pasivo (`D8`) genera 700 Hz para $d\le10\text{ cm}$, 550 Hz para $10<d\le20\text{ cm}$ y 350 Hz para $20<d\le30\text{ cm}$ mediante `tone()`/`noTone()`. El bucle incluye `delay(10)` para estabilidad en simulación; el requisito de respuesta del buzzer ($\le1\text{ ms}$) queda sujeto a verificación en hardware real. Modelo formal: **11 plazas y 14 transiciones**.
+El HC-SR04 (`TRIG D7`, `ECHO D6`) alimenta una máquina de estados con bifurcación por distancia: $d\le50\text{ cm}$ → LED rojo (`D13`) y asistencia sonora; $d\gt 50\text{ cm}$ → LED verde (`D12`) indicando plaza libre. El buzzer pasivo (`D8`) genera 700 Hz para $d\le10\text{ cm}$, 550 Hz para $10\lt d\le20\text{ cm}$ y 350 Hz para $20\lt d\le30\text{ cm}$ mediante `tone()`/`noTone()`. El bucle incluye `delay(10)` para estabilidad en simulación; el requisito de respuesta del buzzer ($\le1\text{ ms}$) queda sujeto a verificación en hardware real. Modelo formal: **11 plazas y 14 transiciones**.
 
 ### 5. Control de temperatura y luz — [`control-temperatura-luz/`](control-temperatura-luz/README.md)
 
@@ -314,13 +314,13 @@ El Arduino lee DHT11 (`D8`) y PIR HC-SR501 (`D2`), enciende un LED de señalizac
 
 **Placa:** Arduino UNO (ATmega328P). **Rol:** estabilización activa del ángulo de escora (*roll*) de una embarcación RC.
 
-El MPU6050 (6 DoF, I2C `A4/A5`, interrupción `D2`) se lee cada 10 ms mediante un super-loop no bloqueante con `millis()`. El ángulo $\phi_{\text{roll}}$ derivado del eje Y se compara con $\pm20^\circ$: fuera de la banda el servomotor 3001HB (`D9`, posición neutra $90^\circ$) se desplaza en sentido opuesto a la rotación y se enciende el LED de estribor (`D7`) o de babor (`D4`, $330\,\Omega$); dentro de la banda el servo retorna a $90^\circ$ y ambos LEDs se apagan. El arranque adopta estado *fail-safe* (servo centrado, LEDs apagados). Modelo formal: **8 plazas y 9 transiciones**.
+El MPU6050 (6 DoF, I2C `A4/A5`, interrupción `D2`) se lee cada 10 ms mediante un super-loop no bloqueante con `millis()`. El ángulo $\phi_{\text{roll}}$ derivado del eje Y se compara con $\pm20^\circ$: fuera de la banda el servomotor 3001HB (`D9`, posición neutra $90^\circ$) se desplaza en sentido opuesto a la rotación y se enciende el LED de estribor (`D7`) o de babor (`D4`, $330\ \Omega$); dentro de la banda el servo retorna a $90^\circ$ y ambos LEDs se apagan. El arranque adopta estado *fail-safe* (servo centrado, LEDs apagados). Modelo formal: **8 plazas y 9 transiciones**.
 
 ### 7. Fermentación ideal — [`fermentacion-ideal/`](fermentacion-ideal/README.md)
 
 **Placa:** **Arduino ESP8266 con WiFi integrado** en la arquitectura IoT; **Arduino UNO** en la simulación de Tinkercad. **Rol:** mantenimiento del clima de fermentación de panificación y alertas de gas.
 
-Cada 1000 ms se leen temperatura (`A0`), humedad relativa simulada (`A1`) y concentración de gas MQ2 (`A2`), con conversión para el sensor TMP según $T[^\circ\text{C}] = (V_{\text{out}}-0{,}5)\times100$. Los rangos de confort son $32 \le T \le 35\,^\circ\text{C}$ y $75\% \le H \le 90\%$, con alarma de gas para lectura $>20$. El buzzer (`D7`) emite tonos diferenciados por causa (700 Hz temperatura, 350 Hz humedad, 500 Hz gas) mediante `tone(pin, f, 100)`. La arquitectura comanda una válvula termostática WiFi sobre la caldera de condensación y publica JSON por **MQTT** hacia una Raspberry (puerto 1880) para su visualización en dashboards Ubidots ("Estado de Caldera" y "Calidad del Aire") con alertas por correo. Modelo formal: **3 plazas y 7 transiciones**.
+Cada 1000 ms se leen temperatura (`A0`), humedad relativa simulada (`A1`) y concentración de gas MQ2 (`A2`), con conversión para el sensor TMP según $T[^\circ\text{C}] = (V_{\text{out}}-0{,}5)\times100$. Los rangos de confort son $32 \le T \le 35\ ^\circ\text{C}$ y $75\char37 \le H \le 90\char37$, con alarma de gas para lectura $\gt 20$. El buzzer (`D7`) emite tonos diferenciados por causa (700 Hz temperatura, 350 Hz humedad, 500 Hz gas) mediante `tone(pin, f, 100)`. La arquitectura comanda una válvula termostática WiFi sobre la caldera de condensación y publica JSON por **MQTT** hacia una Raspberry (puerto 1880) para su visualización en dashboards Ubidots ("Estado de Caldera" y "Calidad del Aire") con alertas por correo. Modelo formal: **3 plazas y 7 transiciones**.
 
 ### 8. Invernadero inteligente con I2C — [`invernadero-inteligente/`](invernadero-inteligente/README.md)
 
@@ -329,10 +329,10 @@ Cada 1000 ms se leen temperatura (`A0`), humedad relativa simulada (`A1`) y conc
 Cada esclavo adquiere TMP36 (`A0`), humedad de suelo (`A1`) y fotorresistencia (`A2`), y gobierna localmente servo de ventanas (`D13`), ventilador (`D12`), riego (`D8`), calefacción (`D4`) y tira NeoPixels de 8 píxeles (`D11`). La conversión documentada del TMP36 y su formulación en tensión (`invernadero-esclavo.ino`) son:
 
 $$
-T\,[^\circ\text{C}] = -40 + 0{,}488155\,(N_{\text{ADC}} - 20) \;\approx\; \left(\frac{5\,N_{\text{ADC}}}{1023} - 0{,}5\right)\times 100
+T\ [^\circ\text{C}] = -40 + 0{,}488155\ (N_{\text{ADC}} - 20) \approx \left(\frac{5\ N_{\text{ADC}}}{1023} - 0{,}5\right)\times 100
 $$
 
-Las guardas son $T\ge30\,^\circ\text{C}$ → servo a $180^\circ$ y ventilador ON; $T<15\,^\circ\text{C}$ → calefacción ON; $H\le60\%$ → riego ON; $Luz\le40\%$ → iluminación violeta. El maestro consulta el teclado 4×4 (filas `13,10,9,8`, columnas `7,6,5,4`), solicita datos con `Wire.requestFrom()` al esclavo `1` o `2` y despliega temperatura, luz y humedad en LCD 16×2 (`D12,D11,D5,D4,D3,D2`) con 600 ms por pantalla. El bus I2C usa `SDA=A4`, `SCL=A5` y serie de depuración a 9600 bps. Modelo formal: **10 plazas y 13 transiciones**.
+Las guardas son $T\ge30\ ^\circ\text{C}$ → servo a $180^\circ$ y ventilador ON; $T\lt 15\ ^\circ\text{C}$ → calefacción ON; $H\le60\char37$ → riego ON; $Luz\le40\char37$ → iluminación violeta. El maestro consulta el teclado 4×4 (filas `13,10,9,8`, columnas `7,6,5,4`), solicita datos con `Wire.requestFrom()` al esclavo `1` o `2` y despliega temperatura, luz y humedad en LCD 16×2 (`D12,D11,D5,D4,D3,D2`) con 600 ms por pantalla. El bus I2C usa `SDA=A4`, `SCL=A5` y serie de depuración a 9600 bps. Modelo formal: **10 plazas y 13 transiciones**.
 
 ### 9. Medidor de CO₂ en ambientes cerrados — [`medidor-CO2/`](medidor-CO2/README.md)
 
@@ -349,7 +349,7 @@ Firmware de **super-loop sin `delay()`**: `millis()` gobierna muestreo (100 ms),
 La máquina de cinco estados (`ESPERA_REARME`, `NORMAL`, `SUBTENSIÓN`, `SOBRETENSIÓN`, `INCENDIO`) aplica:
 
 $$
-V < 180\ \text{V} \Rightarrow \text{subtensión}, \qquad V > 242\ \text{V} \Rightarrow \text{sobretensión}, \qquad T \ge 70\,^\circ\text{C} \Rightarrow \text{INCENDIO (enclavado)}
+V \lt 180\ \text{V} \Rightarrow \text{subtensión}, \qquad V \gt 242\ \text{V} \Rightarrow \text{sobretensión}, \qquad T \ge 70\ ^\circ\text{C} \Rightarrow \text{INCENDIO (enclavado)}
 $$
 
 El rearme exige $185 \le V \le 237\text{ V}$ sostenidos durante $3000\text{ ms}$ (histéresis de reconexión). `INCENDIO` tiene prioridad absoluta y requiere reset físico. Modelo formal: **5 plazas y 14 transiciones**.
@@ -358,7 +358,7 @@ El rearme exige $185 \le V \le 237\text{ V}$ sostenidos durante $3000\text{ ms}$
 
 **Placa:** Arduino UNO (ATmega328P). **Rol:** orientación en dos ejes de un módulo fotovoltaico con modo manual y automático.
 
-Cuatro LDR en divisores de $200\,\Omega$ (`A0` arriba-derecha, `A1` arriba-izquierda, `A2` abajo-derecha, `A3` abajo-izquierda) se promedian por pares; la diferencia $\overline{L}_{\text{sup}}-\overline{L}_{\text{inf}}$ y $\overline{L}_{\text{izq}}-\overline{L}_{\text{der}}$ determina el sentido de corrección de los servos TD-8120MG vertical (`~D5`) y horizontal (`~D6`) en pasos de $1^\circ$ por ciclo de 50 ms, acotados a $[0^\circ,180^\circ]$ (velocidad máxima efectiva $20^\circ/\text{s}$). El switch de modo (`D12`) y de eje (`D11`) incorporan antirrebote de 50 ms; en manual el potenciómetro de $250\text{ k}\Omega$ (`A4`) se mapea de $0\text{--}1023$ a $0\text{--}180^\circ$. El LCD 16×2 (`D13,D10,D3,D4,D2,D7`) muestra modo y posiciones solo ante cambios. Serie a 9600 bps. Modelo formal: **19 plazas y 23 transiciones**, 1-seguro y conservativo.
+Cuatro LDR en divisores de $200\ \Omega$ (`A0` arriba-derecha, `A1` arriba-izquierda, `A2` abajo-derecha, `A3` abajo-izquierda) se promedian por pares; la diferencia $\overline{L_{\text{sup}}}-\overline{L_{\text{inf}}}$ y $\overline{L_{\text{izq}}}-\overline{L_{\text{der}}}$ determina el sentido de corrección de los servos TD-8120MG vertical (`~D5`) y horizontal (`~D6`) en pasos de $1^\circ$ por ciclo de 50 ms, acotados a $[0^\circ,180^\circ]$ (velocidad máxima efectiva $20^\circ/\text{s}$). El switch de modo (`D12`) y de eje (`D11`) incorporan antirrebote de 50 ms; en manual el potenciómetro de $250\text{ k}\Omega$ (`A4`) se mapea de $0\text{--}1023$ a $0\text{--}180^\circ$. El LCD 16×2 (`D13,D10,D3,D4,D2,D7`) muestra modo y posiciones solo ante cambios. Serie a 9600 bps. Modelo formal: **19 plazas y 23 transiciones**, 1-seguro y conservativo.
 
 ### 12. Selección automatizada de productos — [`seleccion-automatizada-productos/`](seleccion-automatizada-productos/README.md)
 
